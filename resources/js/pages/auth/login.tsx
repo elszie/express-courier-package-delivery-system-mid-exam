@@ -1,5 +1,5 @@
-import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle, LockKeyhole, PackageCheck, ShieldCheck, Truck } from 'lucide-react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { ArrowLeft, LoaderCircle, LockKeyhole, PackageCheck, ShieldCheck, Truck } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
@@ -132,6 +132,11 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                 Sign up
                             </TextLink>
                         </div>
+
+                        <Link href={route('home')} className="courier-login-back">
+                            <ArrowLeft className="size-4" aria-hidden="true" />
+                            Back to home
+                        </Link>
                     </form>
                 </section>
             </div>

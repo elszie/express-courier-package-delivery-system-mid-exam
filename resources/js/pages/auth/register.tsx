@@ -1,5 +1,5 @@
-import { Head, useForm } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { ArrowLeft, LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
 import InputError from '@/components/input-error';
@@ -112,6 +112,11 @@ export default function Register() {
                         Log in
                     </TextLink>
                 </div>
+
+                <Link href={route('home')} className="courier-auth-back">
+                    <ArrowLeft className="size-4" aria-hidden="true" />
+                    Back to home
+                </Link>
             </form>
         </AuthLayout>
     );

@@ -7,16 +7,19 @@ import { type SharedData } from '@/types';
 const services = [
     {
         icon: PackageCheck,
+        image: '/images/features/parcel.webp',
         title: 'Every parcel, accounted for',
         description: 'Keep shipment details, recipient information, and delivery status together in one clear view.',
     },
     {
         icon: MapPin,
+        image: '/images/features/network.webp',
         title: 'A network that stays connected',
         description: 'Coordinate transit hubs and keep each handoff moving along the right route.',
     },
     {
         icon: Clock3,
+        image: '/images/features/updates.webp',
         title: 'Updates as they happen',
         description: 'Record parcel milestones and give your team a reliable picture of what is in motion.',
     },
@@ -145,12 +148,13 @@ export default function Welcome() {
                         <p>The essential tools to keep your courier operation clear and connected.</p>
                     </div>
                     <div className="landing-feature-grid">
-                        {services.map(({ icon: Icon, title, description }, index) => (
+                        {services.map(({ icon: Icon, image, title, description }, index) => (
                             <article className="landing-feature-card" key={title}>
                                 <div className="landing-feature-topline">
                                     <span className="landing-feature-icon"><Icon className="h-5 w-5" /></span>
                                     <span className="landing-feature-index">0{index + 1}</span>
                                 </div>
+                                <img className="landing-feature-artwork" src={image} alt="" />
                                 <h3>{title}</h3>
                                 <p>{description}</p>
                             </article>
