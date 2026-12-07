@@ -47,6 +47,7 @@ interface ActivityRange {
 const activityPeriodOptions = [
     { value: 'today', label: 'Today' },
     { value: 'this-week', label: 'This week' },
+    { value: 'next-week', label: 'Next week' },
     { value: 'last-week', label: 'Last week' },
     { value: 'this-month', label: 'This month' },
     { value: 'last-30-days', label: 'Last 30 days' },
@@ -226,7 +227,7 @@ export default function Dashboard({
                     <svg
                         viewBox="0 0 1000 220"
                         role="img"
-                        aria-label={`${activityTotal} shipment status updates ${activityPeriod === 'this-week' ? 'this week' : 'last week'}`}
+                        aria-label={`${activityTotal} shipment status updates ${activityRange.label.toLowerCase()}`}
                         className="h-auto w-full"
                     >
                         <defs>

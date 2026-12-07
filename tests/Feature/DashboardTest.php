@@ -82,6 +82,24 @@ class DashboardTest extends TestCase
                 ->where('activityPeriod', 'last-week')
             );
 
+        $nextWeek = now()->startOfWeek()->addWeek();
+        ShipmentStatusLog::query()->create([
+            'parcel_id' => $parcel->id,
+            'sequence' => 4,
+            'status' => 'received',
+            'occurred_at' => $nextWeek->copy()->addDay(),
+        ]);
+
+        $this->get('/dashboard?activity_period=next-week')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->has('shipmentActivity', 7)
+                ->where('shipmentActivity.1.count', 1)
+                ->where('activityTotal', 1)
+                ->where('activityPeriod', 'next-week')
+                ->where('activityRange.label', 'Next week')
+            );
+
         $this->get('/dashboard?activity_period=today')
             ->assertOk()
             ->assertInertia(fn ($page) => $page

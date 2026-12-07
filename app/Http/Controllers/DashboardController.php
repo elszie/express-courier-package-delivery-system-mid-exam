@@ -20,7 +20,7 @@ class DashboardController extends Controller
     {
         $now = now();
         $validated = $request->validate([
-            'activity_period' => ['sometimes', 'required', Rule::in(['today', 'this-week', 'last-week', 'this-month', 'last-30-days', 'this-year', 'custom'])],
+            'activity_period' => ['sometimes', 'required', Rule::in(['today', 'this-week', 'next-week', 'last-week', 'this-month', 'last-30-days', 'this-year', 'custom'])],
             'activity_start' => ['nullable', 'required_if:activity_period,custom', 'date_format:Y-m-d'],
             'activity_end' => ['nullable', 'required_if:activity_period,custom', 'date_format:Y-m-d', 'after_or_equal:activity_start', 'before_or_equal:today'],
         ]);
@@ -32,6 +32,10 @@ class DashboardController extends Controller
         switch ($period) {
             case 'today':
                 $rangeStart = $now->copy()->startOfDay();
+                break;
+            case 'next-week':
+                $rangeStart = $now->copy()->startOfWeek()->addWeek()->startOfDay();
+                $rangeEnd = $now->copy()->startOfWeek()->addWeek()->endOfWeek()->endOfDay();
                 break;
             case 'last-week':
                 $rangeStart = $now->copy()->startOfWeek()->subWeek()->startOfDay();
@@ -59,7 +63,9 @@ class DashboardController extends Controller
                 break;
         }
 
-        $rangeEnd = $rangeEnd->min($now);
+        if ($period !== 'next-week') {
+            $rangeEnd = $rangeEnd->min($now);
+        }
         $activityCounts = ShipmentStatusLog::query()
             ->selectRaw('DATE(occurred_at) as activity_date, COUNT(*) as total')
             ->whereBetween('occurred_at', [$rangeStart, $rangeEnd])
@@ -96,6 +102,7 @@ class DashboardController extends Controller
         $periodLabels = [
             'today' => 'Today',
             'this-week' => 'This week',
+            'next-week' => 'Next week',
             'last-week' => 'Last week',
             'this-month' => 'This month',
             'last-30-days' => 'Last 30 days',
