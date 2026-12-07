@@ -6,6 +6,7 @@ interface DispatchRequest {
     queued_at: string;
     processed_at: string | null;
     failure_reason: string | null;
+    rotation_wrapped: boolean;
     parcel: {
         tracking_number: string;
         sender: { name: string } | null;
@@ -30,6 +31,15 @@ export default function DispatchRequestShow({ dispatchRequest }: { dispatchReque
                         { label: 'Processed at', value: dispatchRequest.processed_at ? new Date(dispatchRequest.processed_at).toLocaleString() : '' },
                         { label: 'Failure reason', value: dispatchRequest.failure_reason ?? '' },
                         { label: 'Assigned hub', value: dispatchRequest.assigned_hub?.name ?? '' },
+                        {
+                            label: 'Round-robin cycle',
+                            value:
+                                dispatchRequest.status === 'assigned'
+                                    ? dispatchRequest.rotation_wrapped
+                                        ? 'Wrapped to the first hub'
+                                        : 'Not wrapped yet'
+                                    : 'Not assigned',
+                        },
                     ],
                 },
                 {

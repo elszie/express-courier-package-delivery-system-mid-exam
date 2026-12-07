@@ -10,7 +10,7 @@ class CourierDispatchRequest extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['parcel_id', 'assigned_hub_id', 'status', 'queued_at', 'processed_at', 'failure_reason'];
+    protected $fillable = ['parcel_id', 'assigned_hub_id', 'status', 'queued_at', 'processed_at', 'failure_reason', 'rotation_wrapped'];
 
     protected function casts(): array
     {
@@ -18,6 +18,7 @@ class CourierDispatchRequest extends Model
             'status' => 'string',
             'queued_at' => 'datetime',
             'processed_at' => 'datetime',
+            'rotation_wrapped' => 'boolean',
         ];
     }
 

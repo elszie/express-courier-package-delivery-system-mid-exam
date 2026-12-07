@@ -104,6 +104,9 @@ class CourierDispatchTest extends TestCase
         $this->assertSame($firstHub->id, $requests[0]->fresh()->assigned_hub_id);
         $this->assertSame($secondHub->id, $requests[1]->fresh()->assigned_hub_id);
         $this->assertSame($firstHub->id, $requests[2]->fresh()->assigned_hub_id);
+        $this->assertFalse($requests[0]->fresh()->rotation_wrapped);
+        $this->assertFalse($requests[1]->fresh()->rotation_wrapped);
+        $this->assertTrue($requests[2]->fresh()->rotation_wrapped);
 
         foreach ($requests as $request) {
             $parcel = $request->parcel()->with('statusLogs')->firstOrFail();

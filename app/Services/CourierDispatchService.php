@@ -78,7 +78,7 @@ class CourierDispatchService
     public function find(int $id): CourierDispatchRequest
     {
         return CourierDispatchRequest::query()
-            ->select(['id', 'parcel_id', 'assigned_hub_id', 'status', 'queued_at', 'processed_at', 'failure_reason'])
+            ->select(['id', 'parcel_id', 'assigned_hub_id', 'status', 'queued_at', 'processed_at', 'failure_reason', 'rotation_wrapped'])
             ->with([
                 'parcel:id,tracking_number,sender_customer_id,recipient_customer_id',
                 'parcel.sender:id,name',
@@ -121,6 +121,7 @@ class CourierDispatchService
                 'queued_at' => now(),
                 'processed_at' => null,
                 'failure_reason' => null,
+                'rotation_wrapped' => false,
             ]);
 
             $this->queue($request);
@@ -193,7 +194,11 @@ class CourierDispatchService
             }
 
             $hubIndex = $hubs->search(fn (TransitHub $hub) => $hub->id === (int) $cursor->last_hub_id);
-            $hub = $hubs->get($hubIndex === false ? 0 : ($hubIndex + 1) % $hubs->count());
+            $nextHubIndex = $hubIndex === false ? 0 : ($hubIndex + 1) % $hubs->count();
+            $rotationWrapped = $hubs->count() > 1
+                && $hubIndex === $hubs->count() - 1
+                && $nextHubIndex === 0;
+            $hub = $hubs->get($nextHubIndex);
             $lastLog = $parcel->statusLogs()->withTrashed()->lockForUpdate()->reorder()->orderByDesc('sequence')->first();
             $occurredAt = now()->max($lastLog?->occurred_at ?? now());
 
@@ -211,6 +216,7 @@ class CourierDispatchService
                 'status' => CourierDispatchStatus::Assigned,
                 'processed_at' => now(),
                 'failure_reason' => null,
+                'rotation_wrapped' => $rotationWrapped,
             ]);
         });
     }

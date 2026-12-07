@@ -6,6 +6,7 @@ interface DispatchRequest {
     queued_at: string;
     processed_at: string | null;
     failure_reason: string | null;
+    rotation_wrapped: boolean;
     parcel: { tracking_number: string } | null;
     assigned_hub: { name: string } | null;
 }
@@ -40,6 +41,7 @@ export default function DispatchRequestsIndex({
                 label(request.status),
                 request.assigned_hub?.name ?? 'Awaiting assignment',
                 new Date(request.queued_at).toLocaleString(),
+                request.rotation_wrapped ? 'Yes — returned to first hub' : '',
                 request.failure_reason ?? '',
             ],
         })),
@@ -60,7 +62,7 @@ export default function DispatchRequestsIndex({
             editUrl={(id) => route('dispatch-requests.edit', id)}
             deleteUrl={(id) => route('dispatch-requests.destroy', id)}
             restoreUrl={(id) => route('dispatch-requests.restore', id)}
-            columns={['Tracking number', 'Status', 'Assigned hub', 'Queued at', 'Failure']}
+            columns={['Tracking number', 'Status', 'Assigned hub', 'Queued at', 'Cycle wrapped', 'Failure']}
             rows={rows}
             search={search}
             archived={archived}
