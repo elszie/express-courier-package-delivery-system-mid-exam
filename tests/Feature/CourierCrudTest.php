@@ -376,6 +376,28 @@ class CourierCrudTest extends TestCase
             ->assertSessionHasErrors('payment_status');
     }
 
+    public function test_unrecognized_fields_and_malformed_text_are_rejected(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->from(route('customers.create'))
+            ->post(route('customers.store'), [
+                'name' => ['Unexpected array'],
+                'address' => '1 Example Street',
+                'is_admin' => true,
+            ])
+            ->assertSessionHasErrors(['input', 'name']);
+        $this->assertDatabaseCount('customers', 0);
+
+        $this->from(route('transit-hubs.create'))
+            ->post(route('transit-hubs.store'), [
+                'name' => 'North Hub',
+                'is_active' => true,
+            ])
+            ->assertSessionHasErrors('input');
+        $this->assertDatabaseCount('transit_hubs', 0);
+    }
+
     public function test_each_courier_resource_renders_its_index_and_create_page(): void
     {
         $this->actingAs(User::factory()->create());

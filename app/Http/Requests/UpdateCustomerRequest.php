@@ -3,10 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Services\CustomerService;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateCustomerRequest extends FormRequest
+class UpdateCustomerRequest extends StrictFormRequest
 {
     protected function prepareForValidation(): void
     {

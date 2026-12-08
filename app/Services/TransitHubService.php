@@ -8,11 +8,33 @@ use Illuminate\Support\Facades\DB;
 
 class TransitHubService
 {
+    private const COMMON_CONSONANT_PAIRS = [
+        'bb', 'bl', 'br', 'ch', 'ck', 'cl', 'cr', 'ct', 'dd', 'dr', 'dw', 'ff', 'fl', 'fr', 'ft',
+        'gg', 'gh', 'gl', 'gn', 'gr', 'kl', 'kr', 'ld', 'lf', 'lk', 'll', 'lm', 'lp', 'lt', 'mb',
+        'mm', 'mn', 'mp', 'nd', 'ng', 'nk', 'nn', 'nt', 'ph', 'pl', 'pp', 'pr', 'ps', 'pt', 'rb',
+        'rc', 'rd', 'rf', 'rg', 'rk', 'rl', 'rm', 'rn', 'rp', 'rr', 'rs', 'rt', 'rv', 'sc', 'sh',
+        'sk', 'sl', 'sm', 'sn', 'sp', 'ss', 'st', 'sw', 'th', 'tr', 'ts', 'tt', 'tw', 'wh', 'wr',
+        'xt', 'zz',
+    ];
+
     public static function isPlausibleName(mixed $value): bool
     {
         return is_string($value)
             && preg_match('/^[\p{L}\p{M}\d]+(?:[ .\'’-][\p{L}\p{M}\d]+)*$/u', $value) === 1
-            && preg_match('/[bcdfghjklmnpqrstvwxz]{5,}/i', $value) !== 1;
+            && preg_match('/[bcdfghjklmnpqrstvwxz]{5,}/i', $value) !== 1
+            && self::hasPlausibleConsonantPairs($value);
+    }
+
+    private static function hasPlausibleConsonantPairs(string $value): bool
+    {
+        preg_match_all('/(?=([bcdfghjklmnpqrstvwxz]{2}))/i', $value, $matches);
+
+        $uncommonPairs = array_filter(
+            $matches[1],
+            static fn (string $pair): bool => ! in_array(strtolower($pair), self::COMMON_CONSONANT_PAIRS, true),
+        );
+
+        return count($uncommonPairs) < 2;
     }
 
     public function sanitizeInput(array $data): array

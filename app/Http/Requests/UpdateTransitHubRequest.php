@@ -3,10 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Services\TransitHubService;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateTransitHubRequest extends FormRequest
+class UpdateTransitHubRequest extends StrictFormRequest
 {
     protected function prepareForValidation(): void
     {

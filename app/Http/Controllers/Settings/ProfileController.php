@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Http\Requests\StrictInput;
 use App\Services\ImageUploadService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
@@ -47,6 +48,8 @@ class ProfileController extends Controller
 
     public function updateAvatar(Request $request, ImageUploadService $imageUploads): RedirectResponse
     {
+        StrictInput::assertOnly($request, ['avatar']);
+
         $validated = $request->validate([
             'avatar' => [
                 'required',
@@ -85,6 +88,8 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        StrictInput::assertOnly($request, ['password']);
+
         $request->validate([
             'password' => ['required', 'current_password'],
         ]);

@@ -9,14 +9,17 @@ import { FormEvent } from 'react';
 export interface CrudField {
     name: string;
     label: string;
-    type?: 'text' | 'number' | 'datetime-local' | 'select' | 'file';
+    type?: 'text' | 'number' | 'datetime-local' | 'select' | 'file' | 'computed';
     required?: boolean;
+    readOnly?: boolean;
     placeholder?: string;
     step?: string;
     accept?: string;
     multiple?: boolean;
     maxFiles?: number;
     options?: Array<{ value: string; label: string }>;
+    visibleWhen?: Record<string, string>;
+    computeValue?: (values: Record<string, string | File[]>) => string;
 }
 
 export default function CourierCrudForm({
@@ -27,6 +30,7 @@ export default function CourierCrudForm({
     cancelHref,
     values,
     fields,
+    onFieldChange,
 }: {
     title: string;
     resource: string;
@@ -35,8 +39,14 @@ export default function CourierCrudForm({
     cancelHref: string;
     values: Record<string, string | File[]>;
     fields: CrudField[];
+    onFieldChange?: (fieldName: string, value: string, setField: (fieldName: string, value: string) => void) => void;
 }) {
     const form = useForm<Record<string, string | File[]>>(values);
+
+    const handleFieldChange = (fieldName: string, value: string) => {
+        form.setData(fieldName, value);
+        onFieldChange?.(fieldName, value, (dependentField, dependentValue) => form.setData(dependentField, dependentValue));
+    };
 
     const submit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -63,11 +73,20 @@ export default function CourierCrudForm({
                 <form onSubmit={submit} className="bg-card grid gap-5 rounded-xl border p-5 shadow-sm">
                     {fields.map((field) => {
                         const value = form.data[field.name];
+                        const isVisible = Object.entries(field.visibleWhen ?? {}).every(([name, expected]) => form.data[name] === expected);
+
+                        if (!isVisible) {
+                            return null;
+                        }
 
                         return (
                             <div key={field.name} className="grid gap-2">
                                 <Label htmlFor={field.name}>{field.label}</Label>
-                                {field.type === 'file' ? (
+                                {field.type === 'computed' ? (
+                                    <output id={field.name} className="bg-muted/30 rounded-md border px-3 py-2 text-sm">
+                                        {field.computeValue?.(form.data) ?? ''}
+                                    </output>
+                                ) : field.type === 'file' ? (
                                     <input
                                         id={field.name}
                                         name={field.name}
@@ -92,7 +111,7 @@ export default function CourierCrudForm({
                                         required={field.required}
                                         className="border-input bg-background h-10 rounded-md border px-3 text-sm"
                                         value={typeof value === 'string' ? value : ''}
-                                        onChange={(event) => form.setData(field.name, event.target.value)}
+                                        onChange={(event) => handleFieldChange(field.name, event.target.value)}
                                     >
                                         <option value="" disabled={field.required}>
                                             {field.required ? `Select ${field.label.toLowerCase()}` : 'None'}
@@ -108,10 +127,11 @@ export default function CourierCrudForm({
                                         id={field.name}
                                         type={field.type ?? 'text'}
                                         required={field.required}
+                                        readOnly={field.readOnly}
                                         step={field.step}
                                         placeholder={field.placeholder}
                                         value={typeof value === 'string' ? value : ''}
-                                        onChange={(event) => form.setData(field.name, event.target.value)}
+                                        onChange={(event) => handleFieldChange(field.name, event.target.value)}
                                     />
                                 )}
                                 {field.type === 'file' && (

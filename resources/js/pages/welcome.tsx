@@ -33,7 +33,7 @@ export default function Welcome() {
             <Head title="Express-Courier PDS | Package delivery, organized">
                 <meta
                     name="description"
-                    content="Manage parcels, transit hubs, dispatches, and shipment updates in one organized courier workspace."
+                    content="Manage parcels, transit hubs, and shipment updates in one organized courier workspace."
                 />
             </Head>
 

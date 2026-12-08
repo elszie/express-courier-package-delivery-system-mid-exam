@@ -2,12 +2,12 @@
 
 namespace App\Http\Requests\Settings;
 
+use App\Http\Requests\StrictFormRequest;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class ProfileUpdateRequest extends FormRequest
+class ProfileUpdateRequest extends StrictFormRequest
 {
     /**
      * Get the validation rules that apply to the request.

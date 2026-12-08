@@ -54,11 +54,6 @@ class Parcel extends Model
         return $this->hasMany(CourierPayment::class);
     }
 
-    public function dispatchRequests(): HasMany
-    {
-        return $this->hasMany(CourierDispatchRequest::class);
-    }
-
     public function photos(): HasMany
     {
         return $this->hasMany(ParcelPhoto::class);

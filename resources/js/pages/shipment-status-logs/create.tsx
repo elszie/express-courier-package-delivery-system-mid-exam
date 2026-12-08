@@ -5,14 +5,13 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, LoaderCircle } from 'lucide-react';
-import { FormEventHandler, MouseEvent } from 'react';
+import { FormEventHandler, MouseEvent, useState } from 'react';
 
 interface StatusLogForm {
     [key: string]: string;
     parcel_id: string;
     status: string;
     current_hub_name: string;
-    occurred_at: string;
     occurred_date: string;
     occurred_time: string;
 }
@@ -34,6 +33,10 @@ function dateAfter(days: number) {
     return offsetDate.toISOString().slice(0, 10);
 }
 
+function localTimeValue(date = new Date()) {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
 function openNativePicker(event: MouseEvent<HTMLInputElement>) {
     try {
         event.currentTarget.showPicker();
@@ -47,10 +50,17 @@ export default function CreateShipmentStatusLog({ parcels, shipmentStatuses }: {
         parcel_id: '',
         status: 'in_transit',
         current_hub_name: '',
-        occurred_at: '',
         occurred_date: '',
-        occurred_time: '',
+        occurred_time: localTimeValue(),
     });
+    const [hasCustomTime, setHasCustomTime] = useState(false);
+
+    const setDatePreset = (days: number) => {
+        setData('occurred_date', dateAfter(days));
+        if (!hasCustomTime) {
+            setData('occurred_time', localTimeValue());
+        }
+    };
 
     const submit: FormEventHandler = (event) => {
         event.preventDefault();
@@ -59,7 +69,7 @@ export default function CreateShipmentStatusLog({ parcels, shipmentStatuses }: {
             status: formData.status,
             current_hub_name: formData.current_hub_name.trim(),
             occurred_at: formData.occurred_date
-                ? `${formData.occurred_date}T${formData.occurred_time || '00:00'}`
+                ? `${formData.occurred_date}T${hasCustomTime && formData.occurred_time ? formData.occurred_time : localTimeValue()}`
                 : '',
         }));
         post(route('shipment-status-logs.store'));
@@ -102,9 +112,9 @@ export default function CreateShipmentStatusLog({ parcels, shipmentStatuses }: {
                     <div className="grid gap-2">
                         <Label htmlFor="occurred_at">Date and time (optional)</Label>
                         <div className="flex flex-wrap gap-2">
-                            <Button type="button" variant="outline" size="sm" onClick={() => setData('occurred_date', dateAfter(0))}>Today</Button>
-                            <Button type="button" variant="outline" size="sm" onClick={() => setData('occurred_date', dateAfter(1))}>Tomorrow</Button>
-                            <Button type="button" variant="outline" size="sm" onClick={() => setData('occurred_date', dateAfter(7))}>Next week</Button>
+                            <Button type="button" variant="outline" size="sm" onClick={() => setDatePreset(0)}>Today</Button>
+                            <Button type="button" variant="outline" size="sm" onClick={() => setDatePreset(1)}>Tomorrow</Button>
+                            <Button type="button" variant="outline" size="sm" onClick={() => setDatePreset(7)}>Next week</Button>
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2">
                             <div className="grid gap-1">
@@ -114,7 +124,13 @@ export default function CreateShipmentStatusLog({ parcels, shipmentStatuses }: {
                                     type="date"
                                     min={localDateValue()}
                                     value={data.occurred_date}
-                                    onChange={(event) => setData('occurred_date', event.target.value)}
+                                    onChange={(event) => {
+                                        const date = event.target.value;
+                                        setData('occurred_date', date);
+                                        if (date && !hasCustomTime) {
+                                            setData('occurred_time', localTimeValue());
+                                        }
+                                    }}
                                     onClick={openNativePicker}
                                 />
                             </div>
@@ -125,7 +141,10 @@ export default function CreateShipmentStatusLog({ parcels, shipmentStatuses }: {
                                     type="time"
                                     step="60"
                                     value={data.occurred_time}
-                                    onChange={(event) => setData('occurred_time', event.target.value)}
+                                    onChange={(event) => {
+                                        setHasCustomTime(true);
+                                        setData('occurred_time', event.target.value);
+                                    }}
                                 />
                             </div>
                         </div>

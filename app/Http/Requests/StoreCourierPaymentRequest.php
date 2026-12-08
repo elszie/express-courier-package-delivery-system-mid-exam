@@ -3,10 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Services\CourierPaymentService;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class StoreCourierPaymentRequest extends FormRequest
+class StoreCourierPaymentRequest extends StrictFormRequest
 {
     protected function prepareForValidation(): void
     {
@@ -26,6 +25,13 @@ class StoreCourierPaymentRequest extends FormRequest
             'payment_status' => ['required', Rule::in(CourierPaymentService::STATUSES)],
             'payment_method' => ['nullable', Rule::in(CourierPaymentService::METHODS)],
             'paid_at' => ['nullable', 'date'],
+            'cash_received' => [
+                Rule::requiredIf(fn () => $this->input('payment_status') === 'paid' && $this->input('payment_method') === 'cash'),
+                Rule::prohibitedIf(fn () => $this->input('payment_status') !== 'paid' || $this->input('payment_method') !== 'cash'),
+                'numeric',
+                'gte:amount',
+                'max:99999999.99',
+            ],
         ];
     }
 }

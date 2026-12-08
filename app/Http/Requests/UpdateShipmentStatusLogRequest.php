@@ -4,11 +4,9 @@ namespace App\Http\Requests;
 
 use App\Services\ShipmentStatusLogService;
 use App\Services\TransitHubService;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
-class UpdateShipmentStatusLogRequest extends FormRequest
+class UpdateShipmentStatusLogRequest extends StrictFormRequest
 {
     protected function prepareForValidation(): void
     {
@@ -31,19 +29,6 @@ class UpdateShipmentStatusLogRequest extends FormRequest
             }],
             'occurred_at' => ['required', 'date', 'after_or_equal:today'],
         ];
-    }
-
-    public function withValidator(Validator $validator): void
-    {
-        $allowed = ['status', 'current_hub_name', 'occurred_at'];
-
-        $validator->after(function (Validator $validator) use ($allowed): void {
-            $extra = array_diff(array_keys($this->all()), $allowed);
-
-            if ($extra !== []) {
-                $validator->errors()->add('input', 'Unrecognized input fields cannot be accepted: '.implode(', ', $extra));
-            }
-        });
     }
 
     public function messages(): array

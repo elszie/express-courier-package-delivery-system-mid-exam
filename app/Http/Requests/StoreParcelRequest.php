@@ -3,11 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Services\ParcelService;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
-class StoreParcelRequest extends FormRequest
+class StoreParcelRequest extends StrictFormRequest
 {
     protected function prepareForValidation(): void
     {
@@ -65,27 +64,9 @@ class StoreParcelRequest extends FormRequest
 
     public function withValidator(Validator $validator): void
     {
-        $allowed = [
-            'tracking_number',
-            'sender_name',
-            'sender_address',
-            'recipient_name',
-            'recipient_address',
-            'parcel_weight_kg',
-            'delivery_type',
-            'current_hub_name',
-            'initial_status',
-            'status_occurred_at',
-            'photos',
-        ];
+        parent::withValidator($validator);
 
-        $validator->after(function (Validator $validator) use ($allowed): void {
-            $extra = array_diff(array_keys($this->all()), $allowed);
-
-            if ($extra !== []) {
-                $validator->errors()->add('input', 'Unrecognized input fields cannot be accepted: '.implode(', ', $extra));
-            }
-
+        $validator->after(function (Validator $validator): void {
             foreach (ParcelService::findDuplicateContactFields($this->all()) as $field => $duplicateOf) {
                 $validator->errors()->add($field, 'This value must be different from the '.$this->attributeName($duplicateOf).'.');
             }

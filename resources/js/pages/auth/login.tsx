@@ -52,7 +52,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             <Truck className="size-10" strokeWidth={1.5} />
                         </div>
                         <h2>Package delivery,<br />organized.</h2>
-                        <p>Manage parcels, transit hubs, dispatches and shipment updates from one workspace.</p>
+                        <p>Manage parcels, transit hubs and shipment updates from one workspace.</p>
                     </div>
 
                     <div className="courier-login-features">

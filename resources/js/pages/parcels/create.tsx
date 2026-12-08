@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, LoaderCircle } from 'lucide-react';
-import { FormEventHandler, MouseEvent } from 'react';
+import { FormEventHandler, MouseEvent, useState } from 'react';
 
 interface ParcelForm {
     tracking_number: string;
@@ -39,6 +39,10 @@ function dateAfter(days: number) {
     return offsetDate.toISOString().slice(0, 10);
 }
 
+function localTimeValue(date = new Date()) {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
 function openNativePicker(event: MouseEvent<HTMLInputElement>) {
     try {
         event.currentTarget.showPicker();
@@ -68,8 +72,16 @@ export default function CreateParcel({
         initial_status: 'received',
         status_occurred_at: '',
         status_date: '',
-        status_time: '',
+        status_time: localTimeValue(),
     });
+    const [hasCustomStatusTime, setHasCustomStatusTime] = useState(false);
+
+    const setStatusDatePreset = (days: number) => {
+        setData('status_date', dateAfter(days));
+        if (!hasCustomStatusTime) {
+            setData('status_time', localTimeValue());
+        }
+    };
 
     const submit: FormEventHandler = (event) => {
         event.preventDefault();
@@ -83,7 +95,9 @@ export default function CreateParcel({
             delivery_type: formData.delivery_type,
             current_hub_name: formData.current_hub_name.trim(),
             initial_status: formData.initial_status,
-            status_occurred_at: formData.status_date ? `${formData.status_date}T${formData.status_time || '00:00'}` : '',
+            status_occurred_at: formData.status_date
+                ? `${formData.status_date}T${hasCustomStatusTime && formData.status_time ? formData.status_time : localTimeValue()}`
+                : '',
         }));
         post(route('parcels.store'));
     };
@@ -281,13 +295,13 @@ export default function CreateParcel({
                             <div className="grid gap-2 sm:col-span-2">
                                 <Label htmlFor="status_occurred_at">Status date and time (optional)</Label>
                                 <div className="flex flex-wrap gap-2">
-                                    <Button type="button" variant="outline" size="sm" onClick={() => setData('status_date', dateAfter(0))}>
+                                    <Button type="button" variant="outline" size="sm" onClick={() => setStatusDatePreset(0)}>
                                         Today
                                     </Button>
-                                    <Button type="button" variant="outline" size="sm" onClick={() => setData('status_date', dateAfter(1))}>
+                                    <Button type="button" variant="outline" size="sm" onClick={() => setStatusDatePreset(1)}>
                                         Tomorrow
                                     </Button>
-                                    <Button type="button" variant="outline" size="sm" onClick={() => setData('status_date', dateAfter(7))}>
+                                    <Button type="button" variant="outline" size="sm" onClick={() => setStatusDatePreset(7)}>
                                         Next week
                                     </Button>
                                 </div>
@@ -302,7 +316,13 @@ export default function CreateParcel({
                                             min={localDateValue()}
                                             step="1"
                                             value={data.status_date}
-                                            onChange={(event) => setData('status_date', event.target.value)}
+                                            onChange={(event) => {
+                                                const date = event.target.value;
+                                                setData('status_date', date);
+                                                if (date && !hasCustomStatusTime) {
+                                                    setData('status_time', localTimeValue());
+                                                }
+                                            }}
                                             onClick={openNativePicker}
                                         />
                                     </div>
@@ -315,7 +335,10 @@ export default function CreateParcel({
                                             type="time"
                                             step="60"
                                             value={data.status_time}
-                                            onChange={(event) => setData('status_time', event.target.value)}
+                                            onChange={(event) => {
+                                                setHasCustomStatusTime(true);
+                                                setData('status_time', event.target.value);
+                                            }}
                                         />
                                     </div>
                                 </div>

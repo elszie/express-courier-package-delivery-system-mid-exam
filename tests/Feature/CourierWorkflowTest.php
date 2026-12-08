@@ -138,11 +138,21 @@ class CourierWorkflowTest extends TestCase
             'amount' => 12.50,
             'payment_status' => 'paid',
             'payment_method' => 'cash',
+            'cash_received' => 15,
         ])->assertCreated()
             ->assertJsonPath('payment_status', 'paid')
             ->assertJsonPath('amount', '12.50');
 
         $payment = CourierPayment::query()->firstOrFail();
+
+        $this->patchJson(route('courier-payments.update', $payment), [
+            'parcel_id' => $parcel->id,
+            'amount' => 12.50,
+            'payment_status' => 'paid',
+            'payment_method' => 'cash',
+            'cash_received' => 12.49,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('cash_received');
 
         $this->patchJson(route('courier-payments.update', $payment), [
             'parcel_id' => $parcel->id,
@@ -167,6 +177,44 @@ class CourierWorkflowTest extends TestCase
             'payment_status' => 'unknown',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['parcel_id', 'amount', 'payment_status']);
+    }
+
+    public function test_cash_payment_records_amount_applied_and_requires_sufficient_cash_received(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $parcel = $this->makeParcel();
+
+        $this->postJson(route('courier-payments.store'), [
+            'parcel_id' => $parcel->id,
+            'amount' => 25,
+            'payment_status' => 'paid',
+            'payment_method' => 'cash',
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('cash_received');
+
+        $this->postJson(route('courier-payments.store'), [
+            'parcel_id' => $parcel->id,
+            'amount' => 25,
+            'payment_status' => 'paid',
+            'payment_method' => 'cash',
+            'cash_received' => 24.99,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('cash_received');
+
+        $this->postJson(route('courier-payments.store'), [
+            'parcel_id' => $parcel->id,
+            'amount' => 25,
+            'payment_status' => 'paid',
+            'payment_method' => 'cash',
+            'cash_received' => 100,
+        ])->assertCreated()
+            ->assertJsonPath('amount', '25.00');
+
+        $this->assertDatabaseHas('courier_payments', [
+            'parcel_id' => $parcel->id,
+            'amount' => '25.00',
+            'payment_status' => 'paid',
+        ]);
     }
 
     public function test_status_log_update_preserves_sequence_and_updates_latest_hub(): void
@@ -357,6 +405,27 @@ class CourierWorkflowTest extends TestCase
             'current_hub_name' => 'dasjghduasghdfuyas',
             'occurred_at' => now()->addDay()->toDateTimeString(),
         ])->assertSessionHasErrors('current_hub_name');
+    }
+
+    public function test_parcel_creation_rejects_an_implausible_current_hub_name(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->from(route('parcels.create'))
+            ->post(route('parcels.store'), [
+                'tracking_number' => 'CXP-INVALID-HUB',
+                'sender_name' => 'Sender',
+                'sender_address' => '1 Example Street',
+                'recipient_name' => 'Recipient',
+                'recipient_address' => '2 Example Street',
+                'parcel_weight_kg' => 1,
+                'delivery_type' => 'standard',
+                'current_hub_name' => 'idfajads',
+                'initial_status' => 'received',
+            ])
+            ->assertSessionHasErrors('current_hub_name');
+
+        $this->assertDatabaseMissing('parcels', ['tracking_number' => 'CXP-INVALID-HUB']);
     }
 
     public function test_blank_optional_hub_is_stored_as_null(): void

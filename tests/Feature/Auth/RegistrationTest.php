@@ -28,4 +28,18 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
     }
+
+    public function test_registration_rejects_unrecognized_fields(): void
+    {
+        $this->postJson('/register', [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'is_admin' => true,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('input');
+
+        $this->assertDatabaseCount('users', 0);
+    }
 }

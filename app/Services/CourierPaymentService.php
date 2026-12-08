@@ -110,6 +110,7 @@ class CourierPaymentService
     public function create(array $data): CourierPayment
     {
         $data = $this->sanitizeInput($data);
+        unset($data['cash_received']);
         $this->assertPaymentOptions($data['payment_status'], $data['payment_method'] ?? null);
         $data['paid_at'] = $data['payment_status'] === PaymentStatus::Paid ? ($data['paid_at'] ?? now()) : null;
 
@@ -121,6 +122,7 @@ class CourierPaymentService
     public function update(CourierPayment $payment, array $data): CourierPayment
     {
         $data = $this->sanitizeInput($data);
+        unset($data['cash_received']);
         $this->assertPaymentOptions($data['payment_status'], $data['payment_method'] ?? null);
         $data['paid_at'] = $data['payment_status'] === PaymentStatus::Paid
             ? ($data['paid_at'] ?? $payment->paid_at ?? now())

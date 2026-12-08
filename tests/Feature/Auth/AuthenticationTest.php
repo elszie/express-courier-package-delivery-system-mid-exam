@@ -24,10 +24,25 @@ class AuthenticationTest extends TestCase
         $response = $this->post('/login', [
             'email' => $user->email,
             'password' => 'password',
+            'remember' => false,
         ]);
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_login_rejects_unrecognized_fields(): void
+    {
+        $user = User::factory()->create();
+
+        $this->postJson('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+            'is_admin' => true,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors('input');
+
+        $this->assertGuest();
     }
 
     public function test_users_can_not_authenticate_with_invalid_password()
